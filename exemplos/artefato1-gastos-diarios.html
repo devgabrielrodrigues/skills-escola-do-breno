@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gastos diários — Chá Revelação</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #f4f6f8; color: #1f2933;
+    padding: 20px 16px 200px;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  h1 { font-size: 1.45rem; margin-bottom: 6px; }
+  .contexto { color: #52606d; font-size: .95rem; line-height: 1.5; margin-bottom: 14px; }
+  .dica {
+    background: #fff8e6; border: 1px solid #f0d98f; border-radius: 12px;
+    padding: 12px 14px; font-size: .9rem; line-height: 1.5; color: #6b5b1e; margin-bottom: 18px;
+  }
+  .card {
+    background: #fff; border-radius: 14px; padding: 6px 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.07); margin-bottom: 14px;
+  }
+  .linha {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid #eef1f4; min-height: 56px;
+  }
+  .linha:last-child { border-bottom: none; }
+  .linha .nome-fixo { flex: 1; font-size: 1rem; }
+  input[type="text"] {
+    font-size: 1rem; padding: 12px; border: 1px solid #cbd2d9; border-radius: 10px;
+    background: #fbfcfd; min-height: 48px; width: 100%;
+  }
+  input[type="text"]:focus { outline: 2px solid #2f9e8f; border-color: #2f9e8f; background: #fff; }
+  .campo-valor { position: relative; width: 132px; flex: none; }
+  .campo-valor .prefixo {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: #7b8794; font-size: .95rem; pointer-events: none;
+  }
+  .campo-valor input { padding-left: 38px; }
+  .campo-nome { flex: 1; }
+  .btn-add {
+    display: block; width: 100%; min-height: 52px; font-size: 1rem; font-weight: 600;
+    color: #2f9e8f; background: #eaf6f4; border: 2px dashed #9fd4cc; border-radius: 12px;
+    cursor: pointer; margin-bottom: 18px;
+  }
+  .btn-add:active { background: #d9efeb; }
+  #areaPre { margin-top: 16px; display: none; }
+  #areaPre p { font-size: .9rem; color: #b3261e; margin-bottom: 8px; line-height: 1.4; }
+  #preResultado {
+    background: #1f2933; color: #e4f0ee; border-radius: 12px; padding: 14px;
+    font-size: .85rem; white-space: pre-wrap; word-break: break-all; user-select: all;
+  }
+  .rodape {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: #fff; box-shadow: 0 -2px 10px rgba(0,0,0,.1);
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+  .rodape-inner { max-width: 560px; margin: 0 auto; }
+  .total { font-size: 1rem; text-align: center; margin-bottom: 10px; color: #323f4b; }
+  .total strong { color: #0f7265; font-size: 1.15rem; }
+  #btnCopiar {
+    display: block; width: 100%; min-height: 54px; font-size: 1.05rem; font-weight: 700;
+    color: #fff; background: #2f9e8f; border: none; border-radius: 12px; cursor: pointer;
+  }
+  #btnCopiar:active { background: #257e72; }
+  .instrucao { text-align: center; font-size: .85rem; color: #7b8794; margin-top: 8px; }
+  #avisoCopiado {
+    display: none; text-align: center; font-size: .9rem; color: #0f7265;
+    font-weight: 600; margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Seus gastos diários</h1>
+  <p class="contexto">Preencha quanto você gasta <strong>por mês, em média</strong>, com cada coisa que <strong>não é conta fixa</strong>. Deixe em branco o que não se aplica a você.</p>
+  <div class="dica">💡 Não precisa ser exato — chuta a média dos últimos meses. Se você tiver extrato, o Claude calcula a média real pra você.</div>
+
+  <div class="card" id="lista"></div>
+  <button class="btn-add" id="btnAddItem" type="button">+ adicionar item</button>
+
+  <div id="areaPre">
+    <p>Não consegui copiar automaticamente. Toque no texto abaixo, selecione tudo e copie:</p>
+    <pre id="preResultado"></pre>
+  </div>
+</div>
+
+<div class="rodape">
+  <div class="rodape-inner">
+    <div class="total">Seu diário soma <strong id="totalValor">R$ 0,00</strong>/mês</div>
+    <button id="btnCopiar" type="button">Copiar resultado</button>
+    <div id="avisoCopiado">Copiado! ✅</div>
+    <p class="instrucao">cole na conversa com o Claude</p>
+  </div>
+</div>
+
+<script>
+// Estado em variáveis JS (sem localStorage — não funciona em artefatos)
+var ITENS_SUGERIDOS = ['Farmácia', 'Combustível', 'Comida/Mercado', 'Bares e restaurantes',
+  'Delivery/iFood', 'Lazer', 'Transporte por app', 'Compras'];
+
+var estado = {
+  itens: ITENS_SUGERIDOS.map(function (n) { return { nome: n, valor: '', sugerido: true }; })
+};
+
+// ==GERADOR-COPIA-INICIO==
+// Converte o que a pessoa digitou ("1.200,50", "R$ 90", "89.9") em número, ou null se vazio/inválido.
+function parseValor(txt) {
+  if (txt === null || txt === undefined) return null;
+  var s = String(txt).trim();
+  if (s === '') return null;
+  s = s.replace(/[Rr]\$\s*/g, '').replace(/\s/g, '');
+  var temVirgula = s.indexOf(',') >= 0;
+  var temPonto = s.indexOf('.') >= 0;
+  if (temVirgula && temPonto) {
+    if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+      s = s.replace(/\./g, '').replace(',', '.');   // 1.200,50 -> 1200.50
+    } else {
+      s = s.replace(/,/g, '');                      // 1,200.50 -> 1200.50
+    }
+  } else if (temVirgula) {
+    s = s.replace(',', '.');                        // 400,50 -> 400.50
+  }
+  var n = parseFloat(s);
+  return isFinite(n) && n >= 0 ? n : null;
+}
+
+// Gera o texto exato que o aluno cola na conversa.
+// itens: [{ nome: 'Farmácia', valor: 200 }, ...] (valor já numérico)
+function gerarTextoCopia(itens) {
+  var linhas = ['### CHA REVELACAO DADOS v1', '[gastos_diarios]', 'item;valor_mensal'];
+  for (var i = 0; i < itens.length; i++) {
+    linhas.push(itens[i].nome + ';' + itens[i].valor.toFixed(2));
+  }
+  return linhas.join('\n');
+}
+// ==GERADOR-COPIA-FIM==
+
+function coletarItens() {
+  var out = [];
+  for (var i = 0; i < estado.itens.length; i++) {
+    var it = estado.itens[i];
+    var nome = String(it.nome || '').trim();
+    var valor = parseValor(it.valor);
+    if (nome !== '' && valor !== null) out.push({ nome: nome, valor: valor });
+  }
+  return out;
+}
+
+function formatarBR(n) {
+  return 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function atualizarTotal() {
+  var itens = coletarItens();
+  var total = 0;
+  for (var i = 0; i < itens.length; i++) total += itens[i].valor;
+  document.getElementById('totalValor').textContent = formatarBR(total);
+}
+
+function criarCampoValor(idx) {
+  var wrap = document.createElement('div');
+  wrap.className = 'campo-valor';
+  var prefixo = document.createElement('span');
+  prefixo.className = 'prefixo';
+  prefixo.textContent = 'R$';
+  var input = document.createElement('input');
+  input.type = 'text';
+  input.inputMode = 'decimal';
+  input.placeholder = '0,00';
+  input.setAttribute('aria-label', 'valor mensal em reais');
+  input.value = estado.itens[idx].valor;
+  input.addEventListener('input', function () {
+    estado.itens[idx].valor = input.value;
+    atualizarTotal();
+  });
+  wrap.appendChild(prefixo);
+  wrap.appendChild(input);
+  return wrap;
+}
+
+function adicionarLinha(idx) {
+  var lista = document.getElementById('lista');
+  var linha = document.createElement('div');
+  linha.className = 'linha';
+  var it = estado.itens[idx];
+  if (it.sugerido) {
+    var label = document.createElement('span');
+    label.className = 'nome-fixo';
+    label.textContent = it.nome;
+    linha.appendChild(label);
+  } else {
+    var inputNome = document.createElement('input');
+    inputNome.type = 'text';
+    inputNome.className = 'campo-nome';
+    inputNome.placeholder = 'nome do gasto';
+    inputNome.setAttribute('aria-label', 'nome do gasto');
+    inputNome.value = it.nome;
+    inputNome.addEventListener('input', function () {
+      estado.itens[idx].nome = inputNome.value;
+      atualizarTotal();
+    });
+    linha.appendChild(inputNome);
+  }
+  linha.appendChild(criarCampoValor(idx));
+  lista.appendChild(linha);
+  return linha;
+}
+
+function renderInicial() {
+  for (var i = 0; i < estado.itens.length; i++) adicionarLinha(i);
+}
+
+document.getElementById('btnAddItem').addEventListener('click', function () {
+  estado.itens.push({ nome: '', valor: '', sugerido: false });
+  var linha = adicionarLinha(estado.itens.length - 1);
+  var inp = linha.querySelector('input');
+  if (inp) inp.focus();
+});
+
+function mostrarPre(texto) {
+  var area = document.getElementById('areaPre');
+  document.getElementById('preResultado').textContent = texto;
+  area.style.display = 'block';
+  area.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function avisoSucesso() {
+  var el = document.getElementById('avisoCopiado');
+  el.style.display = 'block';
+  setTimeout(function () { el.style.display = 'none'; }, 2500);
+}
+
+function copiarFallback(texto) {
+  var ta = document.createElement('textarea');
+  ta.value = texto;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  ta.setSelectionRange(0, texto.length);
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  if (ok) avisoSucesso(); else mostrarPre(texto);
+}
+
+document.getElementById('btnCopiar').addEventListener('click', function () {
+  var itens = coletarItens();
+  if (itens.length === 0) {
+    mostrarPre('(nenhum valor preenchido ainda — preencha pelo menos um item acima)');
+    return;
+  }
+  var texto = gerarTextoCopia(itens);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(texto).then(avisoSucesso, function () { copiarFallback(texto); });
+  } else {
+    copiarFallback(texto);
+  }
+});
+
+renderInicial();
+atualizarTotal();
+</script>
+</body>
+</html>

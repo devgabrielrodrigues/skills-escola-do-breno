@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tags do mês — Julho/2026 · Nubank conta corrente</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --ink: #22272e;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #7c3aed;
+    --accent-soft: #ede9fe;
+    --warn-bg: #fff7e6;
+    --warn-border: #f0c36d;
+    --ok: #16a34a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 16px 12px 150px;
+    line-height: 1.45;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; }
+  header {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 16px;
+    margin-bottom: 14px;
+  }
+  header h1 { font-size: 1.15rem; margin-bottom: 4px; }
+  header .sub { color: var(--muted); font-size: 0.9rem; }
+  .contador {
+    display: inline-block;
+    margin-top: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  .dica {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .dica b { color: var(--ink); }
+  h2 { font-size: 1rem; margin: 20px 0 10px; }
+  .secao-ajuda {
+    background: var(--warn-bg);
+    border: 2px solid var(--warn-border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 18px;
+  }
+  .secao-ajuda h2 { margin-top: 0; }
+  .secao-ajuda p.intro { font-size: 0.85rem; color: #7a5a12; margin-bottom: 10px; }
+  .item {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .secao-ajuda .item { border-color: var(--warn-border); }
+  .item .topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .item .nome { font-weight: 700; font-size: 0.98rem; }
+  .item .meta { color: var(--muted); font-size: 0.85rem; }
+  .item .badge-entrada {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--ok);
+    background: #e8f7ee;
+    border-radius: 999px;
+    padding: 2px 10px;
+    margin-left: 6px;
+    vertical-align: 2px;
+  }
+  .item .nota {
+    font-size: 0.82rem;
+    color: #7a5a12;
+    background: #fdf1d7;
+    border-radius: 8px;
+    padding: 6px 10px;
+    margin-top: 8px;
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .tags button {
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: #fafafa;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .tags button:active { transform: scale(0.96); }
+  .tags button.sel {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(124, 58, 237, 0.35);
+  }
+  .tags button.nova {
+    border-style: dashed;
+    color: var(--muted);
+    background: transparent;
+  }
+  .nova-tag-box { display: none; margin-top: 10px; gap: 8px; }
+  .nova-tag-box.aberta { display: flex; }
+  .nova-tag-box input {
+    flex: 1;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+  }
+  .nova-tag-box button {
+    padding: 10px 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+  }
+  .rodape {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    padding: 12px;
+    box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
+  }
+  .rodape .inner { max-width: 680px; margin: 0 auto; }
+  .rodape button {
+    width: 100%;
+    padding: 15px;
+    font-size: 1rem;
+    font-weight: 700;
+    border: none;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+  }
+  .rodape button:active { transform: scale(0.99); }
+  .rodape .instrucao {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  #saida {
+    display: none;
+    white-space: pre-wrap;
+    background: #1f2430;
+    color: #d7e0ea;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 10px;
+    max-height: 180px;
+    overflow: auto;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🏷️ Tags do mês — Julho/2026</h1>
+    <div class="sub">Nubank conta corrente · 15 estabelecimentos, 17 lançamentos</div>
+    <span class="contador" id="contador"></span>
+  </header>
+
+  <div class="dica">
+    <b>Como funciona:</b> toque nas tags de cada estabelecimento — pode marcar
+    <b>mais de uma</b>. Não achou a tag certa? Toque em <b>+ nova tag</b> e crie.
+    No final, toque em <b>Copiar resultado</b> e cole o texto na conversa.
+  </div>
+
+  <div class="secao-ajuda">
+    <h2>🙋 Preciso da sua ajuda</h2>
+    <p class="intro">Esses eu não consegui deduzir sozinho — me dá uma luz:</p>
+    <div id="lista-incertos"></div>
+  </div>
+
+  <h2>Já sugeri — confere se concorda</h2>
+  <div id="lista-certos"></div>
+</div>
+
+<div class="rodape">
+  <div class="inner">
+    <button onclick="copiar()">📋 Copiar resultado</button>
+    <div class="instrucao">cole o texto copiado de volta na conversa</div>
+    <pre id="saida"></pre>
+  </div>
+</div>
+
+<script>
+  var TAGS = ["💰 Salário","💸 Reembolsos","🛒 Mercado","🍔 Delivery","🍻 Bares e restaurantes","⛽ Carro","💊 Farmácia","🏠 Casa","🏋️ Academia","💳 Cartões","📈 Investimento","🎁 Lazer"];
+
+  var ITENS = [
+    {nome:"Pix João", meta:"1x · R$ 80,00", sel:[], incerto:true,
+     nota:"Pix pra pessoa física sem contexto — me conta o que foi (rolê? dívida? presente?)."},
+    {nome:"Pix recebido — Maria Souza", meta:"1x · R$ 200,00", entrada:true, sel:["💸 Reembolsos"], incerto:true,
+     nota:"É uma entrada: se foi devolução de dinheiro, Reembolsos tá certo. Se for outra coisa, troca aqui."},
+    {nome:"Salário — Empresa XYZ", meta:"2x · R$ 6.000,00", entrada:true, sel:["💰 Salário"]},
+    {nome:"Fatura Nubank", meta:"1x · R$ 1.850,00", sel:["💳 Cartões"]},
+    {nome:"Aluguel — Imobiliária Central", meta:"1x · R$ 1.200,00", sel:["🏠 Casa"]},
+    {nome:"Aplicação RDB", meta:"1x · R$ 500,00", sel:["📈 Investimento"]},
+    {nome:"Fatura Inter", meta:"1x · R$ 400,00", sel:["💳 Cartões"]},
+    {nome:"Mercado Bom Preço", meta:"1x · R$ 320,45", sel:["🛒 Mercado"]},
+    {nome:"Posto Shell", meta:"1x · R$ 150,00", sel:["⛽ Carro"]},
+    {nome:"Claro Internet", meta:"1x · R$ 120,00", sel:["🏠 Casa"]},
+    {nome:"iFood", meta:"2x · R$ 108,70", sel:["🍔 Delivery"]},
+    {nome:"Restaurante Sabor Caseiro", meta:"1x · R$ 95,00", sel:["🍻 Bares e restaurantes"]},
+    {nome:"Academia Fit Prime", meta:"1x · R$ 90,00", sel:["🏋️ Academia"]},
+    {nome:"Drogasil", meta:"1x · R$ 89,50", sel:["💊 Farmácia"]},
+    {nome:"Bar do Zé", meta:"1x · R$ 75,30", sel:["🍻 Bares e restaurantes"]}
+  ];
+
+  function render() {
+    var inc = document.getElementById("lista-incertos");
+    var cer = document.getElementById("lista-certos");
+    inc.innerHTML = ""; cer.innerHTML = "";
+    ITENS.forEach(function (it, i) {
+      var div = document.createElement("div");
+      div.className = "item";
+      var badge = it.entrada ? '<span class="badge-entrada">ENTRADA</span>' : "";
+      var html = '<div class="topo"><span class="nome">' + it.nome + badge +
+                 '</span><span class="meta">' + it.meta + "</span></div>";
+      if (it.nota) html += '<div class="nota">' + it.nota + "</div>";
+      html += '<div class="tags">';
+      TAGS.forEach(function (t) {
+        var sel = it.sel.indexOf(t) >= 0 ? " sel" : "";
+        html += '<button class="' + sel.trim() + '" onclick="toggle(' + i + ",'" +
+                t.replace(/'/g, "\\'") + "')\">" + t + "</button>";
+      });
+      html += '<button class="nova" onclick="abrirNova(' + i + ')">+ nova tag</button></div>';
+      html += '<div class="nova-tag-box" id="nova-' + i + '">' +
+              '<input id="nova-input-' + i + '" placeholder="nome da nova tag" />' +
+              '<button onclick="criarNova(' + i + ')">Criar</button></div>';
+      div.innerHTML = html;
+      (it.incerto ? inc : cer).appendChild(div);
+    });
+    var pend = ITENS.filter(function (it) { return it.sel.length === 0; }).length;
+    document.getElementById("contador").textContent =
+      (ITENS.length - pend) + " de " + ITENS.length + " revisados" +
+      (pend ? " · falta " + pend : " ✓");
+  }
+
+  function toggle(i, tag) {
+    var s = ITENS[i].sel, p = s.indexOf(tag);
+    if (p >= 0) s.splice(p, 1); else s.push(tag);
+    render();
+  }
+
+  function abrirNova(i) {
+    document.getElementById("nova-" + i).classList.toggle("aberta");
+    var inp = document.getElementById("nova-input-" + i);
+    if (inp) inp.focus();
+  }
+
+  function criarNova(i) {
+    var inp = document.getElementById("nova-input-" + i);
+    var nome = (inp.value || "").trim();
+    if (!nome) return;
+    if (TAGS.indexOf(nome) < 0) TAGS.push(nome);
+    if (ITENS[i].sel.indexOf(nome) < 0) ITENS[i].sel.push(nome);
+    render();
+  }
+
+  function gerarTexto() {
+    return ITENS.map(function (it) {
+      return it.nome + " = " + (it.sel.length ? it.sel.join(", ") : "(sem tag)");
+    }).join("\n");
+  }
+
+  function copiar() {
+    var txt = gerarTexto();
+    var pre = document.getElementById("saida");
+    function mostrar() { pre.style.display = "block"; pre.textContent = txt; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(mostrar, function () { fallback(txt); mostrar(); });
+    } else { fallback(txt); mostrar(); }
+  }
+
+  function fallback(txt) {
+    var ta = document.createElement("textarea");
+    ta.value = txt; document.body.appendChild(ta);
+    ta.select(); try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  render();
+</script>
+</body>
+</html>

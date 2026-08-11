@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Categorizador — Julho/2026 · Nubank conta corrente</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --ink: #22272e;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #7c3aed;
+    --accent-soft: #ede9fe;
+    --warn-bg: #fff7e6;
+    --warn-border: #f0c36d;
+    --ok: #16a34a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 16px 12px 140px;
+    line-height: 1.45;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; }
+  header {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 16px;
+    margin-bottom: 14px;
+  }
+  header h1 { font-size: 1.15rem; margin-bottom: 4px; }
+  header .sub { color: var(--muted); font-size: 0.9rem; }
+  .contador {
+    display: inline-block;
+    margin-top: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  .dica {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .dica b { color: var(--ink); }
+  h2 { font-size: 1rem; margin: 20px 0 10px; }
+  .secao-ajuda {
+    background: var(--warn-bg);
+    border: 2px solid var(--warn-border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 18px;
+  }
+  .secao-ajuda h2 { margin-top: 0; }
+  .secao-ajuda p.intro { font-size: 0.85rem; color: #7a5a12; margin-bottom: 10px; }
+  .item {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .secao-ajuda .item { border-color: var(--warn-border); }
+  .item .topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .item .nome { font-weight: 700; font-size: 0.98rem; }
+  .item .meta { color: var(--muted); font-size: 0.85rem; }
+  .item .nota {
+    font-size: 0.82rem;
+    color: #7a5a12;
+    background: #fdf1d7;
+    border-radius: 8px;
+    padding: 6px 10px;
+    margin-top: 8px;
+  }
+  .tipos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .tipos button {
+    flex: 1 1 30%;
+    min-width: 96px;
+    padding: 12px 8px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    background: #fafafa;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .tipos button:active { transform: scale(0.97); }
+  .tipos button.sel {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(124, 58, 237, 0.35);
+  }
+  .desc {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .desc label { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+  .desc input {
+    flex: 1;
+    padding: 10px 12px;
+    font-size: 0.95rem;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+  }
+  .desc input:focus { outline: none; border-color: var(--accent); }
+  .rodape {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: rgba(255,255,255,0.97);
+    border-top: 1px solid var(--line);
+    padding: 12px;
+    box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
+  }
+  .rodape .wrap { display: flex; flex-direction: column; gap: 6px; }
+  #btnCopiar {
+    width: 100%;
+    padding: 15px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    border: none;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+  }
+  #btnCopiar:active { transform: scale(0.99); }
+  #btnCopiar.ok { background: var(--ok); }
+  #msgRodape { font-size: 0.82rem; color: var(--muted); text-align: center; min-height: 1.2em; }
+  #msgRodape.erro { color: #b45309; font-weight: 600; }
+  #saida {
+    display: none;
+    background: #f3f4f6;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 16px;
+    font-size: 0.8rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .instrucao-final {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--muted);
+    padding-bottom: 8px;
+  }
+  .instrucao-final b { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Vamos organizar seus lançamentos, Ana!</h1>
+    <div class="sub">Julho/2026 · Nubank conta corrente · 17 lançamentos em 15 grupos</div>
+    <div class="contador" id="contador">0 de 15 revisados</div>
+  </header>
+
+  <div class="dica">
+    Toque no tipo certo de cada linha. Como lembrete: <b>Entrada</b> = dinheiro que entra ·
+    <b>Saída</b> = conta fixa que se repete todo mês · <b>Diário</b> = gastos do dia a dia ·
+    <b>Economia</b> = dinheiro guardado · <b>Cartão</b> = pagamento de fatura de cartão.
+    Você também pode ajustar o nome que vai aparecer no app.
+  </div>
+
+  <section class="secao-ajuda">
+    <h2>🖐️ Preciso da sua ajuda</h2>
+    <p class="intro">Nestes dois eu não consegui adivinhar sozinho — escolha o tipo:</p>
+    <div id="listaAjuda"></div>
+  </section>
+
+  <h2>Confira minhas sugestões (já vêm marcadas)</h2>
+  <div id="listaPrincipal"></div>
+
+  <pre id="saida"></pre>
+
+  <div class="instrucao-final">
+    Quando terminar, toque em <b>Copiar resultado</b> e <b>cole o texto copiado de volta na conversa</b>.
+  </div>
+</div>
+
+<div class="rodape">
+  <div class="wrap">
+    <button id="btnCopiar">Copiar resultado</button>
+    <div id="msgRodape"></div>
+  </div>
+</div>
+
+<script>
+  // Estado guardado apenas em variáveis JS (sem localStorage — não funciona em artefatos).
+  var TIPOS = [
+    { db: "Entrada",  rotulo: "Entrada" },
+    { db: "Saida",    rotulo: "Saída" },
+    { db: "Diario",   rotulo: "Diário" },
+    { db: "Economia", rotulo: "Economia" },
+    { db: "Cartao",   rotulo: "Cartão" }
+  ];
+
+  var grupos = [
+    // ---- Incertos (sem sugestão pré-marcada) ----
+    { id: "pix-ana", nome: "Pix Ana Lima (para você mesma)", meta: "1x · R$ 400,00 · 25/07",
+      nota: "Pix para o seu próprio nome costuma ser pagamento de fatura de outro cartão ou transferência entre contas suas. Se for fatura, escolha Cartão e escreva \"Fatura <banco>\" na descrição.",
+      tipo: null, desc: "Pix Ana", incerto: true },
+    { id: "pix-joao", nome: "Pix João Pedro Almeida", meta: "1x · R$ 80,00 · 12/07",
+      nota: "Não sei o que foi esse Pix. Foi um gasto do dia a dia (Diário), algo que se repete todo mês (Saída), ou outra coisa?",
+      tipo: null, desc: "Pix João", incerto: true },
+
+    // ---- Lista principal (sugestão pré-marcada) ----
+    { id: "empresa-xyz", nome: "Empresa XYZ (Pix recebido)", meta: "2x · R$ 6.000,00",
+      tipo: "Entrada", desc: "Salário", incerto: false },
+    { id: "fatura-nubank", nome: "Pagamento de fatura (cartão Nubank)", meta: "1x · R$ 1.850,00 · 05/07",
+      tipo: "Cartao", desc: "Fatura Nubank", incerto: false },
+    { id: "imobiliaria", nome: "Imobiliária Central (Pix)", meta: "1x · R$ 1.200,00 · 03/07",
+      tipo: "Saida", desc: "Aluguel", incerto: false },
+    { id: "rdb", nome: "Aplicação RDB", meta: "1x · R$ 500,00 · 15/07",
+      tipo: "Economia", desc: "Aplicação RDB", incerto: false },
+    { id: "mercado", nome: "Mercado Bom Preço", meta: "1x · R$ 320,45 · 10/07",
+      tipo: "Diario", desc: "Mercado Bom Preço", incerto: false },
+    { id: "pix-maria", nome: "Maria Souza (Pix recebido)", meta: "1x · R$ 200,00 · 20/07",
+      tipo: "Entrada", desc: "Pix Maria", incerto: false },
+    { id: "shell", nome: "Posto Shell", meta: "1x · R$ 150,00 · 05/07",
+      tipo: "Diario", desc: "Posto Shell", incerto: false },
+    { id: "claro", nome: "Claro NET Internet (boleto)", meta: "1x · R$ 120,00 · 14/07",
+      tipo: "Saida", desc: "Internet Claro", incerto: false },
+    { id: "ifood", nome: "iFood", meta: "2x · R$ 108,70",
+      tipo: "Diario", desc: "iFood", incerto: false },
+    { id: "sabor", nome: "Restaurante Sabor Caseiro", meta: "1x · R$ 95,00 · 28/07",
+      tipo: "Diario", desc: "Restaurante Sabor Caseiro", incerto: false },
+    { id: "academia", nome: "Academia Fit Prime (Pix)", meta: "1x · R$ 90,00 · 08/07",
+      tipo: "Saida", desc: "Academia Fit Prime", incerto: false },
+    { id: "drogasil", nome: "Drogasil", meta: "1x · R$ 89,50 · 07/07",
+      tipo: "Diario", desc: "Drogasil", incerto: false },
+    { id: "bar", nome: "Bar do Zé", meta: "1x · R$ 75,30 · 18/07",
+      tipo: "Diario", desc: "Bar do Zé", incerto: false }
+  ];
+
+  function render() {
+    var ajuda = document.getElementById("listaAjuda");
+    var principal = document.getElementById("listaPrincipal");
+    ajuda.innerHTML = "";
+    principal.innerHTML = "";
+    grupos.forEach(function (g) {
+      var card = document.createElement("div");
+      card.className = "item";
+      card.id = "card-" + g.id;
+
+      var topo = document.createElement("div");
+      topo.className = "topo";
+      topo.innerHTML = '<span class="nome"></span><span class="meta"></span>';
+      topo.querySelector(".nome").textContent = g.nome;
+      topo.querySelector(".meta").textContent = g.meta;
+      card.appendChild(topo);
+
+      if (g.nota) {
+        var nota = document.createElement("div");
+        nota.className = "nota";
+        nota.textContent = g.nota;
+        card.appendChild(nota);
+      }
+
+      var tipos = document.createElement("div");
+      tipos.className = "tipos";
+      TIPOS.forEach(function (t) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = t.rotulo;
+        if (g.tipo === t.db) b.classList.add("sel");
+        b.addEventListener("click", function () {
+          g.tipo = t.db;
+          tipos.querySelectorAll("button").forEach(function (x) { x.classList.remove("sel"); });
+          b.classList.add("sel");
+          atualizaContador();
+        });
+        tipos.appendChild(b);
+      });
+      card.appendChild(tipos);
+
+      var desc = document.createElement("div");
+      desc.className = "desc";
+      var lbl = document.createElement("label");
+      lbl.textContent = "Nome no app:";
+      var inp = document.createElement("input");
+      inp.type = "text";
+      inp.value = g.desc;
+      inp.addEventListener("input", function () { g.desc = inp.value; });
+      desc.appendChild(lbl);
+      desc.appendChild(inp);
+      card.appendChild(desc);
+
+      (g.incerto ? ajuda : principal).appendChild(card);
+    });
+    atualizaContador();
+  }
+
+  function atualizaContador() {
+    var feitos = grupos.filter(function (g) { return g.tipo !== null; }).length;
+    document.getElementById("contador").textContent = feitos + " de " + grupos.length + " revisados";
+  }
+
+  function montaTexto() {
+    return grupos.map(function (g) {
+      return g.nome + " = " + g.tipo + " | " + (g.desc || "").trim();
+    }).join("\n");
+  }
+
+  function copiaTexto(texto, aoFinal) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto).then(function () { aoFinal(true); }, function () {
+        copiaFallback(texto, aoFinal);
+      });
+    } else {
+      copiaFallback(texto, aoFinal);
+    }
+  }
+
+  function copiaFallback(texto, aoFinal) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = texto;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      aoFinal(!!ok);
+    } catch (e) {
+      aoFinal(false);
+    }
+  }
+
+  document.getElementById("btnCopiar").addEventListener("click", function () {
+    var msg = document.getElementById("msgRodape");
+    var pendentes = grupos.filter(function (g) { return g.tipo === null; });
+    if (pendentes.length > 0) {
+      msg.className = "erro";
+      msg.id = "msgRodape";
+      msg.classList.add("erro");
+      msg.textContent = "Falta escolher o tipo de: " + pendentes.map(function (g) { return g.nome; }).join(" · ");
+      var alvo = document.getElementById("card-" + pendentes[0].id);
+      if (alvo) alvo.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    var texto = montaTexto();
+    var pre = document.getElementById("saida");
+    pre.textContent = texto;
+    pre.style.display = "block";
+    var btn = document.getElementById("btnCopiar");
+    copiaTexto(texto, function (ok) {
+      msg.classList.remove("erro");
+      if (ok) {
+        btn.classList.add("ok");
+        btn.textContent = "Copiado! Agora cole na conversa";
+        msg.textContent = "Se preferir, o texto também está visível acima — dá para selecionar e copiar na mão.";
+      } else {
+        msg.textContent = "Não consegui copiar sozinho — selecione o texto que apareceu acima e copie manualmente.";
+      }
+      setTimeout(function () {
+        btn.classList.remove("ok");
+        btn.textContent = "Copiar resultado";
+      }, 4000);
+    });
+  });
+
+  render();
+</script>
+</body>
+</html>
