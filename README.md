@@ -3,6 +3,8 @@
 Duas skills pro **Claude** que preenchem o [app do Breno](https://app.escoladobreno.com)
 por você e devolvem análise financeira de verdade. Criadas pelo **Rod** para a
 comunidade da **Escola do Breno**, com autorização do dono do app.
+Link para assinatura da escola do Breno. 
+https://indique.planilhadobreno.com.br/bem-vindo/5u4h8x2gqn
 
 | Skill | O que faz | Quando usar |
 |---|---|---|
